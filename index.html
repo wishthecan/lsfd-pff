@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#353333">
+<title>LSFD PFF Rapor Hazırlayıcı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Düzen: kırmızı acil durum şeridi, kömür grisi başlık, beyaz içerik; solda form, sağda canlı BBCode çıktısı (dar ekranda alt alta). */
+:root {
+  color-scheme: light;
+  --charcoal: #353333;      /* lafd.org tema rengi */
+  --charcoal-2: #4a4747;
+  --red: #c8102e;
+  --red-dark: #9d0c23;
+  --page: #f1f0f0;
+  --paper: #ffffff;
+  --ink: #232121;
+  --muted: #6a6666;
+  --line: #dcd9d9;
+  --line-strong: #b5b0b0;
+  --field: #faf9f9;
+  --r1: #b3261e; --r2: #a65f00; --r3: #2d5d78; --r4: #1c7547; --rno: #5b6468; --rnrt: #5d3f7c;
+  --font-head: "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 90px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 15px/1.5 var(--font-body); }
+.inner { max-width: 1320px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--charcoal); color: #fff; border-bottom: 4px solid var(--red); }
+.topbar .inner { display: flex; align-items: center; gap: 12px 20px; padding-block: 12px; flex-wrap: wrap; }
+.brand { margin-right: auto; min-width: 0; }
+.brand .dept { display: block; font: 700 .78rem/1 var(--font-head); letter-spacing: .22em; text-transform: uppercase; color: #cfcaca; margin-bottom: 5px; }
+.brand h1 { margin: 0; font: 700 1.55rem/1.05 var(--font-head); letter-spacing: .04em; text-transform: uppercase; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: 700 .86rem/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; border-radius: 2px; padding: .75rem 1.05rem; cursor: pointer; border: 2px solid var(--line-strong); background: var(--paper); color: var(--ink); }
+button:hover { border-color: var(--ink); }
+.topbar button { background: transparent; color: #fff; border-color: #8a8484; }
+.topbar button:hover { border-color: #fff; }
+.topbar button.primary, button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+.topbar button.primary:hover, button.primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #f4b400; outline-offset: 2px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 22px; padding-block: 22px 60px; align-items: start; }
+.form { display: grid; gap: 18px; min-width: 0; }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 2px; min-width: 0; }
+.card-head { background: var(--charcoal); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 3px solid var(--red); }
+.card-head h2 { margin: 0; font: 700 1.08rem/1.2 var(--font-head); letter-spacing: .1em; text-transform: uppercase; text-wrap: balance; }
+.card-head span { font: 500 .72rem var(--font-mono); color: #cfcaca; white-space: nowrap; }
+.card-body { padding: 14px; }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field label, .lbl { font: 700 .74rem/1.2 var(--font-head); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+input[type="text"], input[type="date"], textarea {
+  width: 100%; font: 400 .95rem/1.4 var(--font-body); color: var(--ink);
+  background: var(--field); border: 1px solid var(--line-strong); border-radius: 2px; padding: .55rem .65rem;
+}
+input[type="text"]:hover, input[type="date"]:hover, textarea:hover { border-color: var(--ink); }
+textarea { resize: vertical; min-height: 2.6rem; field-sizing: content; }
+
+details.guide { border-top: 1px solid var(--line); }
+details.guide summary { cursor: pointer; padding: 11px 14px; font: 700 .86rem var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+.guide dl { margin: 0; padding: 0 14px 14px; display: grid; gap: 10px; font-size: .86rem; }
+.guide dt { font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.guide dd { margin: 0; color: var(--muted); }
+.chip { display: inline-grid; place-items: center; min-width: 2.3rem; padding: 1px 6px; border-radius: 2px; font: 700 .72rem var(--font-mono); background: var(--c); color: #fff; }
+
+.item { padding: 12px 14px; display: grid; gap: 8px; border-top: 1px solid var(--line); }
+.item:first-of-type { border-top: 0; }
+.item-top { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.item-name { font-weight: 500; min-width: 0; flex: 1 1 14rem; }
+.item-name b { font: 500 .8rem var(--font-mono); color: var(--red); margin-right: 6px; }
+.segs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; flex: 0 1 330px; min-width: 0; width: 100%; max-width: 330px; }
+.seg { position: relative; display: block; }
+.seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; text-align: center; padding: .5rem 0; border: 1px solid var(--line-strong); border-radius: 2px; font: 700 .78rem/1.1 var(--font-mono); color: var(--muted); background: var(--paper); }
+.seg:hover span { border-color: var(--ink); color: var(--ink); }
+.seg input:checked + span { background: var(--c); border-color: var(--c); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid #f4b400; outline-offset: 2px; }
+[data-v="1"] { --c: var(--r1); } [data-v="2"] { --c: var(--r2); } [data-v="3"] { --c: var(--r3); }
+[data-v="4"] { --c: var(--r4); } [data-v="N/O"] { --c: var(--rno); } [data-v="NRT"] { --c: var(--rnrt); }
+
+.perf { display: flex; gap: 8px; flex-wrap: wrap; }
+.perf .seg { flex: 1 1 8rem; }
+.perf .seg span { padding: .65rem .8rem; font: 700 .85rem var(--font-body); }
+
+.out { position: sticky; top: 100px; display: grid; grid-template-rows: auto minmax(0, 1fr); height: calc(100dvh - 120px); min-height: 320px; }
+.out textarea { height: 100%; resize: none; border: 0; border-radius: 0; background: var(--field); font: 400 .74rem/1.55 var(--font-mono); white-space: pre; overflow: auto; field-sizing: fixed; min-height: 0; }
+.out .card-head button { padding: .5rem .75rem; font-size: .78rem; color: #fff; background: transparent; border-color: #8a8484; }
+.out .card-head button:hover { border-color: #fff; }
+
+.foot { color: var(--muted); font-size: .8rem; padding-bottom: 28px; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--charcoal); color: #fff; padding: .7rem 1.1rem; border-radius: 2px; border-left: 4px solid var(--red); font-size: .9rem; z-index: 40; max-width: calc(100% - 32px); }
+[hidden] { display: none !important; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .out { position: static; height: 60dvh; }
+}
+@media (max-width: 520px) {
+  .segs { max-width: none; flex-basis: 100%; }
+  .actions { width: 100%; }
+  .actions button { flex: 1 1 0; }
+  .brand h1 { font-size: 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="inner">
+    <div class="brand">
+      <span class="dept" lang="en">Los Santos Fire Department</span>
+      <h1>PFF Rapor Hazırlayıcı</h1>
+    </div>
+    <div class="actions">
+      <button type="button" id="reset">Şablona dön</button>
+      <button type="button" id="copyTop" class="primary">BBCode'u kopyala</button>
+    </div>
+  </div>
+</header>
+
+<main class="inner">
+  <div class="layout">
+    <form class="form" id="form" autocomplete="off" onsubmit="return false"></form>
+    <aside class="card out" aria-label="BBCode çıktısı">
+      <div class="card-head">
+        <h2>BBCode</h2>
+        <span id="count"></span>
+        <button type="button" id="copyOut">Kopyala</button>
+      </div>
+      <textarea id="output" readonly wrap="off" spellcheck="false" aria-label="Oluşan BBCode"></textarea>
+    </aside>
+  </div>
+  <p class="foot">Yazdıkların yalnızca bu tarayıcıda taslak olarak saklanır. Hiçbir veri sunucuya gönderilmez.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  var SECTIONS = [
+    { t: 'TEKNİK STANDARTLAR', out: 'TEKNİK STANDARTLAR', items: [
+      [1, 'Ekipman Kullanımı'], [2, 'PPE Kullanımı'], [3, 'Nozul Kullanımı'], [4, 'Hatların Kurulumu ve Ayrımı']] },
+    { t: 'İÇ İLETİŞİM', out: 'İÇ İLETİŞİM', items: [
+      [5, 'Direktife Verdiği Tepki'], [6, 'Mesleki Kültür Farkındalığı ve Davranış'], [7, 'Dürüstlük/Etik'], [8, 'Ekip İçi İletişim']] },
+    { t: 'BİLGİ', out: 'BİLGİ', items: [
+      [9, 'LSFD Politikaları ve Prosedürleri'], [10, 'İstasyon İçi Dinamikler']] },
+    { t: 'PERFORMANS', out: 'PERFORMANS', items: [
+      [11, 'EMS Vakalarında Gösterdiği Performans'], [12, 'FF Vakalarında Gösterdiği Performans'], [13, 'Harita/GPS Kullanımı'],
+      [14, 'Rapor Yazma ve Anlaşılabilirlik'], [15, 'Saha Performansı: Normal Koşullar'], [16, 'Saha Performansı: Baskı Altında'],
+      [17, 'Buddy Sistemine Uyumu: Koordinasyon'], [18, 'Durumsal Farkındalık'], [19, 'Karar Verme'], [20, 'Telsiz/CAD'],
+      [21, 'Telsiz/CAD: İletişim Takibi'], [22, 'Telsiz: Kendini Açıklayabilme']] },
+    { t: 'DIŞ İLETİŞİM', out: 'DIŞ İLETİŞİM', items: [
+      [23, 'Toplum İletişimi'], [24, 'Mağdur ve Yakınları ile İletişim'], [25, 'Saha Birimleri ile İletişimi']] },
+    { t: 'ROL KALİTESİ', out: '(( ROL KALİTESİ ))', items: [
+      [26, 'Rol Motivasyonu'], [27, 'Karakter Gelişimi'], [28, 'Rol Takibi ve Aktifliği'], [29, 'Oluşuma Karşı Tutumu'],
+      [30, 'Gruplaşma Eğilimi ve Sosyal Rol Katılımı']] }
+  ];
+  var VALS = ['1', '2', '3', '4', 'N/O', 'NRT'];
+  var POS = [['1', ' 1'], ['2', ' 2'], ['3', '  3'], ['4', '  4'], ['N/O', '  N/O'], ['NRT', ' NRT']];
+  var WH = '[color=#FFFFFF]_____[/color]';
+  var GUIDE_ROWS = [
+    ['1', 'STANDARTIN ALTINDA', 'Görev ve sorumlulukların icrasında ciddi eksiklik göstermiştir. Pozisyonun gerektirdiği temel yeterlilikler karşılanmamıştır.'],
+    ['2', 'GELİŞMESİ GEREKİYOR', 'Performans görevleri yerine getirmeye yetecek düzeydedir ancak Fire Department standartlarını tam olarak karşılamamaktadır. Ek eğitim, rehberlik veya pratik deneyim gereklidir.'],
+    ['3', 'STANDARTLARA UYGUN', "Görevin gereklerini güvenilir ve tutarlı şekilde yerine getirmektedir. Fire Department'ın beklediği operasyonel ve profesyonel standartları karşılar."],
+    ['4', 'STANDARTIN ÜSTÜNDE', 'Görev icrasında beklenen performansın üzerinde bir başarı göstermiştir. İnisiyatif alma, liderlik, teknik yeterlilik veya profesyonellik açısından belirgin şekilde öne çıkar.'],
+    ['N/O', 'GÖZLEMLENEMEDİ', 'İlgili madde hakkında yeterli gözlem yapılamamıştır; değerlendirme için veri mevcut değildir.'],
+    ['NRT', 'EĞİTİME YANIT VERMEDİ', 'Verilen eğitim, yönlendirme veya düzeltici geri bildirimlere uygun gelişim gösterilmemiştir. Eğitim hedefleri karşılanmamıştır.']
+  ];
+  var GUIDE = '[size=87][b]DEĞERLENDİRME YÖNERGELERİ[/b]: İlgili memur değerlendirilirken aşağıdaki değerlendirme ölçeği kullanılmalıdır. Özel yorumlar, genel değerlendirme bölümünde yapılmalıdır.\n' +
+    GUIDE_ROWS.map(function (g) { return '[indent=40][b][u](' + g[0] + ') ' + g[1] + ':[/u][/b] ' + g[2] + '[/indent]'; }).join('\n');
+
+  var KEY = 'lsfd-pff-rapor-taslak-v1';
+  var $ = function (s) { return document.querySelector(s); };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function p2(n) { return String(n).padStart(2, '0'); }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+
+  function defaults() {
+    var S = {
+      head: { name: 'Cassidy Miller', sn: '35761', date: todayISO(), station: 'Task Force 9', shift: 'C Shift', role: 'PFF', rno: '2704264' },
+      r: {}, c: {},
+      general: 'Genel olarak yeterli.',
+      obs: { rank: 'ENGINEER', name: 'James Colace', sn: '29874', perf: 'ok' },
+      cap: { name: 'Hector Torquemada', sn: '16696' }
+    };
+    for (var n = 1; n <= 30; n++) { S.r[n] = '3'; S.c[n] = 'Genel olarak yeterli.'; }
+    S.r[13] = '2'; S.c[13] = 'Geliştirilmeli.';
+    S.r[16] = '2'; S.c[16] = 'Geliştirmeli.';
+    [23, 24, 25].forEach(function (n) { S.r[n] = 'N/O'; S.c[n] = 'Gözlemlenemedi.'; });
+    return S;
+  }
+  function load() {
+    var base = defaults();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return base;
+      var s = JSON.parse(raw);
+      ['head', 'r', 'c', 'obs', 'cap'].forEach(function (k) { if (s[k]) Object.assign(base[k], s[k]); });
+      if (typeof s.general === 'string') base.general = s.general;
+    } catch (e) {}
+    return base;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  var S = load();
+
+  function setPath(path, v) { var p = path.split('.'); S[p[0]][p[1]] = v; }
+  function getPath(path) { var p = path.split('.'); return S[p[0]][p[1]]; }
+
+  function field(path, label, type, cls, lang) {
+    return '<div class="field ' + (cls || '') + '"><label for="f-' + path + '"' + (lang ? ' lang="' + lang + '"' : '') + '>' + label + '</label>' +
+      '<input type="' + (type || 'text') + '" id="f-' + path + '" data-k="' + path + '" value="' + esc(getPath(path)) + '"></div>';
+  }
+
+  function build() {
+    var h = '';
+    h += '<section class="card"><div class="card-head"><h2>Rapor bilgileri</h2></div><div class="card-body"><div class="fields">' +
+      field('head.name', 'Probationary Firefighter', 'text', 'wide', 'en') +
+      field('head.sn', 'Seri no.') + field('head.date', 'Tarih', 'date') +
+      field('head.station', 'Station') + field('head.shift', 'Vardiya') +
+      field('head.role', 'Görevlendirme') + field('head.rno', 'Rapor no.') +
+      '</div></div>' +
+      '<details class="guide"><summary>Puan ölçeği</summary><dl>' +
+      GUIDE_ROWS.map(function (g) { return '<div><dt><span class="chip" data-v="' + g[0] + '">' + g[0] + '</span>' + g[1] + '</dt><dd>' + esc(g[2]) + '</dd></div>'; }).join('') +
+      '</dl></details></section>';
+
+    SECTIONS.forEach(function (sec) {
+      var first = sec.items[0][0], last = sec.items[sec.items.length - 1][0];
+      h += '<section class="card"><div class="card-head"><h2>' + esc(sec.t) + '</h2><span>Madde ' + first + '–' + last + '</span></div>';
+      sec.items.forEach(function (it) {
+        var n = it[0];
+        h += '<div class="item"><div class="item-top"><div class="item-name" id="n' + n + '"><b>' + n + '.</b>' + esc(it[1]) + '</div>' +
+          '<div class="segs" role="radiogroup" aria-labelledby="n' + n + '">' +
+          VALS.map(function (v) {
+            return '<label class="seg" data-v="' + v + '"><input type="radio" name="r' + n + '" value="' + v + '" data-r="' + n + '"' + (S.r[n] === v ? ' checked' : '') + '><span>' + v + '</span></label>';
+          }).join('') + '</div></div>' +
+          '<textarea rows="1" data-c="' + n + '" aria-label="' + n + '. madde değerlendirmesi" placeholder="Değerlendirme yazısı">' + esc(S.c[n]) + '</textarea></div>';
+      });
+      h += '</section>';
+    });
+
+    h += '<section class="card"><div class="card-head"><h2>Genel değerlendirme</h2></div><div class="card-body">' +
+      '<div class="field"><label for="f-general">Özel yorumlar</label><textarea id="f-general" rows="3" data-k="general">' + esc(S.general) + '</textarea></div></div></section>';
+
+    h += '<section class="card"><div class="card-head"><h2>Gözlemci ve onay</h2></div><div class="card-body"><div class="fields">' +
+      field('obs.rank', 'Gözlemci rütbesi') + field('obs.name', 'Gözlemci adı') + field('obs.sn', 'Gözlemci seri no.') +
+      '<div class="field wide"><span class="lbl" id="perfLbl">Genel performansı</span><div class="perf" role="radiogroup" aria-labelledby="perfLbl">' +
+      '<label class="seg" data-v="4"><input type="radio" name="perf" value="ok" data-k="obs.perf"' + (S.obs.perf === 'ok' ? ' checked' : '') + '><span>Yeterliydi</span></label>' +
+      '<label class="seg" data-v="1"><input type="radio" name="perf" value="bad" data-k="obs.perf"' + (S.obs.perf === 'bad' ? ' checked' : '') + '><span>Yetersizdi</span></label>' +
+      '</div></div>' +
+      field('cap.name', 'Captain adı') + field('cap.sn', 'Captain seri no.') +
+      '</div></div></section>';
+
+    $('#form').innerHTML = h;
+  }
+
+  function fmtDate(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (v || ''); }
+  function ratingRow(sel) {
+    return POS.map(function (p, i) { return '[' + (sel === p[0] ? 'cbC' : 'cb') + ']' + p[1] + (i < 5 ? WH : ''); }).join('');
+  }
+  function hc(w, label, val) {
+    return '[tdwidth=#d0dade,#ffffff,top,left,' + w + ',1][size=85][indent=2][b]' + label + '[/b]\n' + val + '[/indent][/size][/tdwidth]';
+  }
+  function fc(w, align, label, val) {
+    return '[tdwidth=#d0dade,#ffffff,' + align + ',left,' + w + ',1][size=85][indent=2][b]' + label + '[/b]\n' + val + '[/indent][/size][/tdwidth]';
+  }
+
+  function generate() {
+    var h = S.head, o = '';
+    o += '[center][size=125][img]https://imgur.com/lbmCvob.png[/img]\n[b]PROBATIONARY FIREFIGHTER DEĞERLENDİRME RAPORU[/b][/size][/center]\n\n';
+    o += '[table=#d0dade,white][tr]\n' + hc(4, 'PROBATIONARY FIREFIGHTER', h.name) + '\n' + hc(1, 'SERI NO.', h.sn) + '\n' + hc(2, 'TARİH', fmtDate(h.date)) + '[/table]\n';
+    o += '[table=#d0dade,white][tr]\n' + hc(3, 'STATION', h.station) + '\n' + hc(1, 'VARDİYA', h.shift) + '\n' + hc(3, 'GÖREVLENDİRME', h.role) + '\n' + hc(2, 'RAPOR NO.', h.rno) + '[/table]\n';
+    o += GUIDE + '\n\n';
+    SECTIONS.forEach(function (sec) {
+      o += '[table=#d0dade,white][tr]\n[tdwidth=#d0dade,#ffffff,left,left,4,1][b][size=85][indent=3]' + sec.out + '[/indent][/size][/b][/tdwidth][/tr][/table][table=#d0dade,white]\n';
+      sec.items.forEach(function (it) {
+        var n = it[0];
+        o += '[tr][tdwidth=#ffffff,#ffffff,left,left,4,1][size=85][indent=7]' + n + '. ' + it[1] + ':' + (n === 5 ? '' : '[/indent]') + '[/tdwidth]' +
+          '[tdwidth=#ffffff,#ffffff,left,left,4,1][size=85]' + ratingRow(S.r[n]) + '\n' +
+          '[spoiler][b]Değerlendirme[/b]: ' + S.c[n] + '[/spoiler][/tdwidth]\n\n\n';
+      });
+      o += '[/table]\n\n';
+    });
+    o += '[hr][/hr]\n\n';
+    o += '[table=#ffffff,white][tr]\n[tdwidth=#d0dade,#ffffff,middle,left,4,1][size=85][indent=2][b]GENEL DEĞERLENDİRME[/b]\n' + S.general + '[/indent][/size][/tdwidth][/table]\n\n';
+    o += '[hr][/hr]\n';
+    o += '[table=#ffffff,white][tr]\n' + fc(4, 'middle', 'GÖZLEMCİ ' + S.obs.rank, S.obs.name) + '\n' + fc(1, 'middle', 'SERİ NO.', S.obs.sn) + '\n' +
+      '[tdwidth=#ffffff,#ffffff,top,left,5,1][size=85][indent=2][center]Genel Performansı\n\n' +
+      '[' + (S.obs.perf === 'ok' ? 'cbC' : 'cb') + '] Yeterliydi' + WH + '[' + (S.obs.perf === 'bad' ? 'cbC' : 'cb') + '] Yetersizdi\n[/indent][/size][/tdwidth][/table]\n\n';
+    o += '[table=#ffffff,white][tr]\n' + fc(4, 'middle', 'CAPTAIN', S.cap.name) + '\n' + fc(1, 'middle', 'SERİ NO.', S.cap.sn) + '\n' +
+      '[tdwidth=#ffffff,#ffffff,top,left,5,1][size=85][indent=2][center]\n' + WH + '\n[/indent][/size][/tdwidth][/table]';
+    return o;
+  }
+
+  function update() {
+    var o = generate();
+    $('#output').value = o;
+    $('#count').textContent = o.length.toLocaleString('tr-TR') + ' karakter';
+    save();
+  }
+
+  var tt;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+  function copy() {
+    var ta = $('#output'), txt = ta.value;
+    function fallback() {
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      toast(ok ? 'BBCode kopyalandı' : 'Metin seçildi, Ctrl+C ile kopyala');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast('BBCode kopyalandı'); }, fallback);
+    } else { fallback(); }
+  }
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.type === 'radio') return;
+    if (t.dataset.k) setPath(t.dataset.k, t.value);
+    else if (t.dataset.c) S.c[t.dataset.c] = t.value;
+    else return;
+    update();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.type !== 'radio') return;
+    if (t.dataset.r) S.r[t.dataset.r] = t.value;
+    else if (t.dataset.k) setPath(t.dataset.k, t.value);
+    else return;
+    update();
+  });
+
+  $('#copyTop').addEventListener('click', copy);
+  $('#copyOut').addEventListener('click', copy);
+
+  var armed = false, armTimer;
+  $('#reset').addEventListener('click', function () {
+    var b = this;
+    if (!armed) {
+      armed = true; b.textContent = 'Emin misin? Tekrar tıkla';
+      armTimer = setTimeout(function () { armed = false; b.textContent = 'Şablona dön'; }, 3500);
+      return;
+    }
+    clearTimeout(armTimer); armed = false; b.textContent = 'Şablona dön';
+    S = defaults(); build(); update(); toast('Şablon değerleri geri yüklendi');
+  });
+
+  build();
+  update();
+})();
+</script>
+</body>
+</html>
